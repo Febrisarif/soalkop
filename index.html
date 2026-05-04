@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Manajemen Koperasi - UU No. 25/1992</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0C1F17;
+            --bg-card: #132E22;
+            --bg-card-hover: #1A3D2D;
+            --fg: #E8F0EC;
+            --fg-muted: #8FAF9C;
+            --accent: #D4A843;
+            --accent-glow: rgba(212, 168, 67, 0.25);
+            --green-bright: #34D399;
+            --green-dim: #166534;
+            --red: #EF4444;
+            --red-dim: rgba(239, 68, 68, 0.15);
+            --green-dim-bg: rgba(52, 211, 153, 0.12);
+            --border: rgba(143, 175, 156, 0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* === BACKGROUND ATMOSPHERE === */
+        .bg-atmosphere {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .bg-atmosphere::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: -20%;
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, rgba(22, 101, 52, 0.35) 0%, transparent 70%);
+            animation: floatBlob 18s ease-in-out infinite;
+        }
+        .bg-atmosphere::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            right: -15%;
+            width: 55vw;
+            height: 55vw;
+            background: radial-gradient(circle, rgba(212, 168, 67, 0.1) 0%, transparent 65%);
+            animation: floatBlob 22s ease-in-out infinite reverse;
+        }
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(5%, -8%) scale(1.05); }
+            66% { transform: translate(-3%, 5%) scale(0.95); }
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(143, 175, 156, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(143, 175, 156, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* === CONTAINER === */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* === HALAMAN === */
+        .page {
+            display: none;
+            width: 100%;
+            animation: fadeSlideIn 0.5s ease-out;
+        }
+        .page.active { display: flex; flex-direction: column; align-items: center; }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeSlideOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-20px); }
+        }
+
+        /* === HALAMAN MULAI === */
+        .start-card {
+            background: linear-gradient(145deg, var(--bg-card), rgba(19, 46, 34, 0.7));
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 56px 48px;
+            text-align: center;
+            width: 100%;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+        .start-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--green-dim), rgba(52, 211, 153, 0.2));
+            border: 2px solid rgba(52, 211, 153, 0.3);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 28px;
+            font-size: 36px;
+            color: var(--green-bright);
+            animation: pulseIcon 3s ease-in-out infinite;
+        }
+        @keyframes pulseIcon {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.2); }
+            50% { box-shadow: 0 0 30px 8px rgba(52, 211, 153, 0.15); }
+        }
+
+        .start-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 800;
+            font-size: clamp(28px, 5vw, 38px);
+            line-height: 1.2;
+            margin-bottom: 8px;
+            color: var(--fg);
+        }
+        .start-subtitle {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+        .start-desc {
+            color: var(--fg-muted);
+            font-size: 15px;
+            line-height: 1.7;
+            max-width: 480px;
+            margin: 0 auto 32px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 36px;
+        }
+        .info-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 12px;
+        }
+        .info-item .info-val {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .info-item .info-label {
+            font-size: 12px;
+            color: var(--fg-muted);
+            margin-top: 4px;
+        }
+
+        .name-input-group {
+            margin-bottom: 28px;
+            text-align: left;
+        }
+        .name-input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--fg-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .name-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.04);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--fg);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .name-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .name-input::placeholder { color: rgba(143, 175, 156, 0.5); }
+
+        /* === TOMBOL === */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 40px;
+            background: linear-gradient(135deg, var(--accent), #C49530);
+            color: #0C1F17;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 4px 20px rgba(212, 168, 67, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(212, 168, 67, 0.45);
+        }
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            background: rgba(255,255,255,0.05);
+            color: var(--fg);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(143, 175, 156, 0.35);
+        }
+
+        /* === HALAMAN SOAL === */
+        .quiz-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .quiz-timer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--fg);
+        }
+        .quiz-timer i { color: var(--accent); font-size: 14px; }
+        .quiz-timer.warning { color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
+        .quiz-timer.warning i { color: var(--red); animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0.3; } }
+
+        .quiz-counter {
+            font-size: 14px;
+            color: var(--fg-muted);
+            font-weight: 500;
+        }
+        .quiz-counter span { color: var(--accent); font-weight: 700; }
+
+        /* Progress bar */
+        .progress-wrap {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green-dim), var(--green-bright));
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        /* Navigasi soal nomor */
+        .question-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            width: 100%;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        .q-nav-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            background: rgba(255,255,255,0.02);
+            color: var(--fg-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .q-nav-btn:hover { border-color: rgba(143, 175, 156, 0.4); background: rgba(255,255,255,0.06); }
+        .q-nav-btn.active {
+            background: var(--accent);
+            color: #0C1F17;
+            border-color: var(--accent);
+            box-shadow: 0 2px 12px var(--accent-glow);
+        }
+        .q-nav-btn.answered {
+            background: rgba(52, 211, 153, 0.15);
+            border-color: rgba(52, 211, 153, 0.4);
+            color: var(--green-bright);
+        }
+        .q-nav-btn.answered.active {
+            background: var(--accent);
+            color: #0C1F17;
+            border-color: var(--accent);
+        }
+
+        /* Kartu soal */
+        .question-card {
+            width: 100%;
+            background: linear-gradient(160deg, var(--bg-card), rgba(19, 46, 34, 0.6));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            backdrop-filter: blur(12px);
+            position: relative;
+        }
+
+        .question-number-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(212, 168, 67, 0.12);
+            border: 1px solid rgba(212, 168, 67, 0.25);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            line-height: 1.75;
+            font-weight: 500;
+            color: var(--fg);
+            margin-bottom: 28px;
+        }
+
+        /* Opsi jawaban */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.025);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: left;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--fg);
+            width: 100%;
+        }
+        .option-btn:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(143, 175, 156, 0.35);
+        }
+        .option-btn.selected {
+            background: rgba(212, 168, 67, 0.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .option-letter {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--fg-muted);
+            transition: all 0.25s;
+        }
+        .option-btn.selected .option-letter {
+            background: var(--accent);
+            color: #0C1F17;
+        }
+        .option-text {
+            font-size: 15px;
+            line-height: 1.6;
+            padding-top: 4px;
+        }
+
+        /* Tombol navigasi bawah */
+        .quiz-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 24px;
+            gap: 12px;
+        }
+        .quiz-actions-right {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-finish {
+            background: linear-gradient(135deg, var(--red), #DC2626);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+        }
+        .btn-finish:hover {
+            box-shadow: 0 6px 24px rgba(239, 68, 68, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* === MODAL KONFIRMASI === */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            animation: fadeSlideIn 0.3s ease-out;
+        }
+        .modal-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 24px;
+        }
+        .modal-icon.warn {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--red);
+        }
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .modal-desc {
+            color: var(--fg-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        /* === HALAMAN HASIL === */
+        .result-card {
+            width: 100%;
+            background: linear-gradient(160deg, var(--bg-card), rgba(19, 46, 34, 0.6));
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 48px 40px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+        }
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--green-bright), transparent);
+        }
+
+        .result-badge {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .result-badge::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--accent);
+            animation: spinBadge 3s linear infinite;
+        }
+        @keyframes spinBadge { to { transform: rotate(360deg); } }
+        .result-score-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            font-weight: 900;
+            line-height: 1;
+        }
+        .result-score-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .result-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .result-message {
+            color: var(--fg-muted);
+            font-size: 15px;
+            margin-bottom: 32px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .stat-box {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 10px;
+        }
+        .stat-box .stat-val {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .stat-box .stat-lbl {
+            font-size: 12px;
+            color: var(--fg-muted);
+            margin-top: 2px;
+        }
+        .stat-correct .stat-val { color: var(--green-bright); }
+        .stat-wrong .stat-val { color: var(--red); }
+        .stat-time .stat-val { color: var(--accent); }
+
+        /* Detail review */
+        .review-section {
+            width: 100%;
+            margin-top: 24px;
+        }
+        .review-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: none;
+            border: 1.5px solid var(--border);
+            border-radius: 50px;
+            padding: 12px 28px;
+            color: var(--fg-muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            width: 100%;
+        }
+        .review-toggle:hover {
+            border-color: rgba(143, 175, 156, 0.4);
+            color: var(--fg);
+        }
+        .review-toggle i { transition: transform 0.3s; }
+        .review-toggle.open i { transform: rotate(180deg); }
+
+        .review-list {
+            display: none;
+            margin-top: 16px;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .review-list.show { display: flex; }
+
+        .review-item {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            text-align: left;
+        }
+        .review-item.correct { border-left: 4px solid var(--green-bright); }
+        .review-item.wrong { border-left: 4px solid var(--red); }
+
+        .review-q-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .review-q-num {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--fg-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .review-q-status {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .review-q-status.correct {
+            background: var(--green-dim-bg);
+            color: var(--green-bright);
+        }
+        .review-q-status.wrong {
+            background: var(--red-dim);
+            color: var(--red);
+        }
+
+        .review-q-text {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--fg);
+            margin-bottom: 12px;
+        }
+        .review-answers {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .review-answer-line {
+            font-size: 13px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .review-answer-line i {
+            margin-top: 3px;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .review-answer-line.user-ans i { color: var(--red); }
+        .review-answer-line.correct-ans i { color: var(--green-bright); }
+
+        .result-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Toast notifikasi */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--fg);
+            z-index: 200;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.4s ease;
+            pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* === CONFETTI === */
+        .confetti-container {
+            position: fixed;
+            inset: 0;
+            z-index: 150;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            top: -20px;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 600px) {
+            .start-card { padding: 36px 24px; }
+            .question-card { padding: 24px 20px; }
+            .result-card { padding: 36px 24px; }
+            .info-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .option-btn { padding: 14px 16px; }
+            .quiz-actions { flex-wrap: wrap; }
+            .quiz-actions-right { width: 100%; }
+            .quiz-actions-right .btn-secondary,
+            .quiz-actions-right .btn-primary { flex: 1; justify-content: center; }
+        }
+
+        /* Animasi reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-atmosphere"></div>
+<div class="bg-grid"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal Konfirmasi -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+        <div class="modal-icon warn"><i class="fas fa-exclamation-triangle"></i></div>
+        <h3 class="modal-title">Kumpulkan Jawaban?</h3>
+        <p class="modal-desc" id="modalDesc">Anda belum menjawab semua soal. Jawaban yang kosong akan dianggap salah.</p>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeModal()">Batal</button>
+            <button class="btn-primary btn-finish" onclick="finishQuiz()" style="padding: 12px 28px; font-size: 14px;">
+                Ya, Kumpulkan
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<div class="app-container">
+
+    <!-- ====== HALAMAN MULAI ====== -->
+    <div class="page active" id="pageStart">
+        <div class="start-card">
+            <div class="logo-icon"><i class="fas fa-landmark"></i></div>
+            <h1 class="start-title">Tes Manajemen Koperasi</h1>
+            <p class="start-subtitle">UU No. 25 Tahun 1992</p>
+            <p class="start-desc">
+                Evaluasi pemahaman Anda tentang manajemen koperasi berdasarkan ketentuan Undang-Undang Nomor 25 Tahun 1992 tentang Perkoperasian. Jawab 20 soal pilihan ganda dengan cermat.
+            </p>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-val">20</div>
+                    <div class="info-label">Soal</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-val">5</div>
+                    <div class="info-label">Poin / Soal</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-val">100</div>
+                    <div class="info-label">Skor Maks</div>
+                </div>
+            </div>
+            <div class="name-input-group">
+                <label for="namaPeserta">Nama Peserta</label>
+                <input type="text" id="namaPeserta" class="name-input" placeholder="Masukkan nama lengkap Anda..." maxlength="60" autocomplete="off">
+            </div>
+            <button class="btn-primary" id="btnMulai" onclick="startQuiz()">
+                Mulai Tes <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ====== HALAMAN SOAL ====== -->
+    <div class="page" id="pageQuiz">
+        <div class="quiz-header">
+            <div class="quiz-counter">Soal <span id="currentNum">1</span> / <span>20</span></div>
+            <div class="quiz-timer" id="timerDisplay">
+                <i class="fas fa-clock"></i>
+                <span id="timerText">30:00</span>
+            </div>
+        </div>
+
+        <div class="progress-wrap">
+            <div class="progress-fill" id="progressFill" style="width: 5%"></div>
+        </div>
+
+        <div class="question-nav" id="questionNav"></div>
+
+        <div class="question-card" id="questionCard">
+            <div class="question-number-badge" id="qBadge">
+                <i class="fas fa-bookmark"></i> Soal 1
+            </div>
+            <p class="question-text" id="qText"></p>
+            <div class="options-list" id="optionsList"></div>
+        </div>
+
+        <div class="quiz-actions">
+            <button class="btn-secondary" id="btnPrev" onclick="navigateQuestion(-1)">
+                <i class="fas fa-arrow-left"></i> Sebelumnya
+            </button>
+            <div class="quiz-actions-right">
+                <button class="btn-primary btn-finish" id="btnFinish" onclick="confirmFinish()">
+                    <i class="fas fa-paper-plane"></i> Kumpulkan
+                </button>
+                <button class="btn-primary" id="btnNext" onclick="navigateQuestion(1)">
+                    Selanjutnya <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== HALAMAN HASIL ====== -->
+    <div class="page" id="pageResult">
+        <div class="result-card">
+            <div class="result-badge" id="resultBadge">
+                <div class="result-score-num" id="resultScoreNum">0</div>
+                <div class="result-score-label">Poin</div>
+            </div>
+            <h2 class="result-name" id="resultName">-</h2>
+            <p class="result-message" id="resultMessage">-</p>
+            <div class="stats-row">
+                <div class="stat-box stat-correct">
+                    <div class="stat-val" id="statCorrect">0</div>
+                    <div class="stat-lbl">Benar</div>
+                </div>
+                <div class="stat-box stat-wrong">
+                    <div class="stat-val" id="statWrong">0</div>
+                    <div class="stat-lbl">Salah</div>
+                </div>
+                <div class="stat-box stat-time">
+                    <div class="stat-val" id="statTime">-</div>
+                    <div class="stat-lbl">Waktu</div>
+                </div>
+            </div>
+
+            <div class="review-section">
+                <button class="review-toggle" id="reviewToggle" onclick="toggleReview()">
+                    <i class="fas fa-chevron-down"></i> Lihat Pembahasan Soal
+                </button>
+                <div class="review-list" id="reviewList"></div>
+            </div>
+
+            <div class="result-actions">
+                <button class="btn-secondary" onclick="restartQuiz()">
+                    <i class="fas fa-redo"></i> Ulangi Tes
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ==============================
+    // DATA SOAL - 20 Soal Manajemen Koperasi (UU No. 25/1992)
+    // ==============================
+    const questions = [
+        {
+            q: "Dasar hukum koperasi di Indonesia tertuang dalam undang-undang nomor...",
+            options: ["UU No. 25 Tahun 1992", "UU No. 12 Tahun 1967", "UU No. 5 Tahun 2014", "UU No. 1 Tahun 1995"],
+            answer: 0,
+            explanation: "Undang-Undang Nomor 25 Tahun 1992 tentang Perkoperasian merupakan dasar hukum utama yang mengatur tentang koperasi di Indonesia, menggantikan UU No. 12 Tahun 1967."
+        },
+        {
+            q: "Menurut Pasal 1 UU No. 25/1992, koperasi adalah badan usaha yang beranggotakan...",
+            options: [
+                "Orang-seorang atau badan hukum koperasi",
+                "Hanya orang perseorangan WNI",
+                "Hanya badan hukum berbadan hukum Indonesia",
+                "Pemerintah dan swasta"
+            ],
+            answer: 0,
+            explanation: "Pasal 1 ayat (1) mendefinisikan koperasi sebagai badan usaha yang beranggotakan orang-seorang atau badan hukum koperasi, yang melandaskan kegiatan berdasarkan prinsip koperasi."
+        },
+        {
+            q: "Asas yang melandasi kegiatan koperasi di Indonesia menurut UU adalah...",
+            options: ["Individualisme", "Kebebasan berusaha", "Kekeluargaan", "Kapitalisme"],
+            answer: 2,
+            explanation: "Pasal 2 menyatakan bahwa koperasi berasas kekeluargaan. Asas ini membedakan koperasi dari badan usaha lain yang berasas keuntungan individu."
+        },
+        {
+            q: "Rapat Anggota sebagai pemegang kekuasaan tertinggi dalam koperasi diatur dalam...",
+            options: ["Pasal 20 UU No. 25/1992", "Pasal 21 UU No. 25/1992", "Pasal 25 UU No. 25/1992", "Pasal 30 UU No. 25/1992"],
+            answer: 1,
+            explanation: "Pasal 21 menyatakan bahwa Rapat Anggota merupakan pemegang kekuasaan tertinggi dalam koperasi. Semua keputusan strategis koperasi harus melalui mekanisme ini."
+        },
+        {
+            q: "Fungsi dan peran koperasi menurut UU No. 25/1992 adalah...",
+            options: [
+                "Memaksimalkan keuntungan bagi pemegang saham",
+                "Membangun dan mengembangkan potensi serta kemampuan ekonomi anggota",
+                "Menjadi perantara pemerintah dan sektor swasta",
+                "Mengontrol harga pasar nasional"
+            ],
+            answer: 1,
+            explanation: "Pasal 4 menyebutkan fungsi koperasi yaitu membangun dan mengembangkan potensi ekonomi anggota serta masyarakat, serta meningkatkan kesejahteraan."
+        },
+        {
+            q: "Pengurus koperasi dipilih melalui mekanisme...",
+            options: ["Penunjukan oleh pemerintah", "Rapat Anggota", "Musyawarah pengawas", "Seleksi oleh Dewan Pengurus Pusat"],
+            answer: 1,
+            explanation: "Pasal 27 menyatakan bahwa pengurus dipilih dari dan oleh anggota koperasi dalam Rapat Anggota. Masa jabatan pengurus paling lama 5 tahun."
+        },
+        {
+            q: "Masa kepengurusan koperasi menurut UU No. 25/1992 paling lama adalah...",
+            options: ["3 tahun", "4 tahun", "5 tahun", "7 tahun"],
+            answer: 2,
+            explanation: "Pasal 27 ayat (1) menetapkan bahwa pengurus dipilih untuk masa jabatan tertentu yang ditetapkan dalam Anggaran Dasar, paling lama 5 tahun."
+        },
+        {
+            q: "Simpanan pokok koperasi memiliki sifat...",
+            options: [
+                "Dapat ditarik kapan saja oleh anggota",
+                "Tidak dapat diminta kembali selama menjadi anggota",
+                "Hanya dibayar satu kali saat pendirian koperasi",
+                "Dibayar setiap bulan secara berkala"
+            ],
+            answer: 1,
+            explanation: "Pasal 26 ayat (2) menyatakan bahwa simpanan pokok tidak dapat diminta kembali selama yang bersangkutan masih menjadi anggota koperasi."
+        },
+        {
+            q: "SHU (Sisa Hasil Usaha) dibagikan kepada anggota setelah dikurangi...",
+            options: [
+                "Pajak penghasilan saja",
+                "Penyusutan, cadangan, dana pembangunan, dana pendidikan, dan dana sosial",
+                "Biaya operasional dan gaji karyawan",
+                "Simpanan wajib seluruh anggota"
+            ],
+            answer: 1,
+            explanation: "Pasal 45 mengatur bahwa SHU setelah dikurangi penyusutan, cadangan, dan penyisihan untuk dana pembangunan, dana pendidikan, serta dana sosial, dibagikan kepada anggota sebanding dengan jasa usaha masing-masing."
+        },
+        {
+            q: "Tugas utama Pengawas koperasi adalah...",
+            options: [
+                "Mengelola keuangan dan operasional koperasi",
+                "Melakukan pengawasan atas pelaksanaan kebijakan dan pengelolaan koperasi",
+                "Menjalankan kegiatan usaha sehari-hari koperasi",
+                "Merekrut, melatih, dan memberhentikan karyawan"
+            ],
+            answer: 1,
+            explanation: "Pasal 30 menyatakan bahwa Pengawas bertugas melakukan pengawasan atas pelaksanaan kebijakan dan pengelolaan koperasi, serta menuliskan hasil pengawasannya dalam laporan tertulis."
+        },
+        {
+            q: "Status badan hukum koperasi diperoleh melalui...",
+            options: ["Surat Keputusan Menteri", "Akta notaris", "Pendaftaran sesuai ketentuan peraturan perundang-undangan", "Izin dari pemerintah daerah"],
+            answer: 2,
+            explanation: "Pasal 8 menyatakan bahwa koperasi memperoleh status badan hukum dengan cara pendaftaran sesuai dengan ketentuan peraturan perundang-undangan yang berlaku."
+        },
+        {
+            q: "Jenis koperasi yang dapat didirikan di Indonesia menurut UU adalah...",
+            options: [
+                "Hanya koperasi primer",
+                "Hanya koperasi sekunder",
+                "Koperasi primer dan koperasi sekunder",
+                "Koperasi primer, sekunder, dan tersier"
+            ],
+            answer: 2,
+            explanation: "Pasal 9 mengatur bahwa koperasi terdiri atas Koperasi Primer (didirikan oleh orang-seorang) dan Koperasi Sekunder (didirikan oleh minimal 3 koperasi)."
+        },
+        {
+            q: "Jumlah minimal anggota untuk mendirikan koperasi primer menurut UU adalah...",
+            options: ["5 orang", "7 orang", "10 orang", "20 orang"],
+            answer: 3,
+            explanation: "Pasal 9 ayat (2) menyatakan bahwa Koperasi Primer sekurang-kurangnya terdiri atas 20 orang anggota yang tidak terikat dalam satu hubungan kerja."
+        },
+        {
+            q: "Jangka waktu pendirian koperasi menurut UU No. 25/1992 adalah...",
+            options: ["Tidak terbatas", "25 tahun", "50 tahun", "Sesuai keputusan Menteri"],
+            answer: 0,
+            explanation: "Pasal 7 menyatakan bahwa koperasi didirikan untuk jangka waktu yang tidak ditetapkan (tidak terbatas), kecuali ditentukan lain oleh Anggaran Dasar koperasi."
+        },
+        {
+            q: "Kongres Koperasi Indonesia diselenggarakan sekurang-kurangnya setiap...",
+            options: ["2 tahun", "3 tahun", "4 tahun", "5 tahun"],
+            answer: 3,
+            explanation: "Pasal 50 menyatakan bahwa Kongres Koperasi Indonesia sebagai forum tertinggi gerakan koperasi diselenggarakan sekurang-kurangnya satu kali dalam 5 tahun."
+        },
+        {
+            q: "Simpanan wajib dalam koperasi dibayarkan oleh anggota...",
+            options: [
+                "Satu kali saat mendaftar menjadi anggota",
+                "Secara berkala sesuai ketentuan yang ditetapkan dalam Rapat Anggota",
+                "Hanya jika koperasi memperoleh keuntungan",
+                "Setiap akhir tahun buku bersamaan dengan pembagian SHU"
+            ],
+            answer: 1,
+            explanation: "Pasal 26 ayat (3) menyatakan bahwa simpanan wajib dibayar oleh anggota secara berkala menurut jumlah dan waktu yang ditetapkan dalam Rapat Anggota."
+        },
+        {
+            q: "Perkoperasian di Indonesia sebagai gerakan ekonomi rakyat berdasarkan...",
+            options: [
+                "Asas kekeluargaan dan demokrasi ekonomi",
+                "Asas liberal dan pasar bebas",
+                "Asas sentralisasi dan perencanaan",
+                "Asas komando dari pemerintah pusat"
+            ],
+            answer: 0,
+            explanation: "Pasal 3 menyatakan bahwa perkoperasian sebagai gerakan ekonomi rakyat yang berdasar atas asas kekeluargaan serta demokrasi ekonomi, sesuai Pasal 33 UUD 1945."
+        },
+        {
+            q: "Koperasi sekunder adalah koperasi yang didirikan oleh dan beranggotakan...",
+            options: [
+                "Anggota yang baru pertama kali bergabung",
+                "Koperasi-koperasi (minimal 3 koperasi)",
+                "Anggota dengan simpanan di atas rata-rata",
+                "Badan usaha milik negara"
+            ],
+            answer: 1,
+            explanation: "Pasal 9 ayat (3) menyatakan bahwa Koperasi Sekunder didirikan oleh sekurang-kurangnya 3 koperasi dan beranggotakan koperasi-koperasi."
+        },
+        {
+            q: "Pembubaran koperasi dilakukan berdasarkan keputusan...",
+            options: ["Pengurus koperasi", "Pengawas koperasi", "Rapat Anggota", "Menteri Koperasi"],
+            answer: 2,
+            explanation: "Pasal 38 menyatakan bahwa koperasi dapat dibubarkan berdasarkan keputusan Rapat Anggota, putusan pengadilan, atau karena mencapai tujuan yang ditetapkan dalam Anggaran Dasar."
+        },
+        {
+            q: "Peran pemerintah terhadap perkoperasian menurut UU No. 25/1992 adalah...",
+            options: [
+                "Mengurus operasional harian koperasi",
+                "Memberikan bimbingan, pembinaan, dan pengembangan",
+                "Menyetorkan modal langsung ke setiap koperasi",
+                "Mengangkat dan memberhentikan pengurus koperasi"
+            ],
+            answer: 1,
+            explanation: "Pasal 51 menyatakan bahwa pemerintah memberikan bimbingan, pembinaan, dan pengembangan terhadap perkoperasian dengan memperhatikan sifat dan kekhasan koperasi."
+        }
+    ];
+
+    // ==============================
+    // STATE APLIKASI
+    // ==============================
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let timerInterval = null;
+    let timeRemaining = 30 * 60; // 30 menit dalam detik
+    let startTime = null;
+    let endTime = null;
+
+    const letters = ['A', 'B', 'C', 'D'];
+
+    // ==============================
+    // FUNGSI UTILITAS
+    // ==============================
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+    }
+
+    function showToast(message, icon = 'fa-info-circle') {
+        const toast = document.getElementById('toast');
+        toast.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    // ==============================
+    // MULAI TES
+    // ==============================
+    function startQuiz() {
+        const name = document.getElementById('namaPeserta').value.trim();
+        if (!name) {
+            showToast('Silakan masukkan nama Anda terlebih dahulu', 'fa-exclamation-circle');
+            document.getElementById('namaPeserta').focus();
+            return;
+        }
+
+        // Reset state
+        currentIndex = 0;
+        userAnswers = new Array(questions.length).fill(null);
+        timeRemaining = 30 * 60;
+        startTime = Date.now();
+
+        // Bangun navigasi soal
+        buildQuestionNav();
+
+        // Tampilkan halaman kuis
+        showPage('pageQuiz');
+        renderQuestion();
+
+        // Mulai timer
+        startTimer();
+    }
+
+    // ==============================
+    // TIMER
+    // ==============================
+    function startTimer() {
+        clearInterval(timerInterval);
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerDisplay();
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                showToast('Waktu habis! Jawaban otomatis dikumpulkan.', 'fa-hourglass-end');
+                setTimeout(() => finishQuiz(), 1000);
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const timerEl = document.getElementById('timerDisplay');
+        const textEl = document.getElementById('timerText');
+        textEl.textContent = formatTime(timeRemaining);
+
+        // Mode peringatan jika kurang dari 5 menit
+        if (timeRemaining <= 300) {
+            timerEl.classList.add('warning');
+        } else {
+            timerEl.classList.remove('warning');
+        }
+    }
+
+    // ==============================
+    // NAVIGASI SOAL
+    // ==============================
+    function buildQuestionNav() {
+        const nav = document.getElementById('questionNav');
+        nav.innerHTML = '';
+        questions.forEach((_, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'q-nav-btn';
+            btn.textContent = i + 1;
+            btn.setAttribute('aria-label', `Soal ${i + 1}`);
+            btn.addEventListener('click', () => goToQuestion(i));
+            nav.appendChild(btn);
+        });
+        updateNavState();
+    }
+
+    function updateNavState() {
+        const btns = document.querySelectorAll('.q-nav-btn');
+        btns.forEach((btn, i) => {
+            btn.classList.remove('active', 'answered');
+            if (i === currentIndex) btn.classList.add('active');
+            if (userAnswers[i] !== null) btn.classList.add('answered');
+        });
+    }
+
+    function goToQuestion(index) {
+        currentIndex = index;
+        renderQuestion();
+        updateNavState();
+    }
+
+    function navigateQuestion(delta) {
+        const newIndex = currentIndex + delta;
+        if (newIndex < 0 || newIndex >= questions.length) return;
+        currentIndex = newIndex;
+        renderQuestion();
+        updateNavState();
+    }
+
+    // ==============================
+    // RENDER SOAL
+    // ==============================
+    function renderQuestion() {
+        const q = questions[currentIndex];
+
+        // Badge soal
+        document.getElementById('qBadge').innerHTML = `<i class="fas fa-bookmark"></i> Soal ${currentIndex + 1}`;
+
+        // Teks soal
+        document.getElementById('qText').textContent = q.q;
+
+        // Nomor soal
+        document.getElementById('currentNum').textContent = currentIndex + 1;
+
+        // Progress bar
+        const progress = ((currentIndex + 1) / questions.length) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+
+        // Opsi jawaban
+        const list = document.getElementById('optionsList');
+        list.innerHTML = '';
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            if (userAnswers[currentIndex] === i) btn.classList.add('selected');
+            btn.innerHTML = `
+                <span class="option-letter">${letters[i]}</span>
+                <span class="option-text">${opt}</span>
+            `;
+            btn.addEventListener('click', () => selectOption(i));
+            btn.setAttribute('aria-label', `Pilihan ${letters[i]}: ${opt}`);
+            list.appendChild(btn);
+        });
+
+        // Tombol navigasi
+        document.getElementById('btnPrev').style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+        document.getElementById('btnNext').style.display = currentIndex === questions.length - 1 ? 'none' : 'inline-flex';
+    }
+
+    function selectOption(index) {
+        userAnswers[currentIndex] = index;
+        renderQuestion();
+        updateNavState();
+    }
+
+    // ==============================
+    // FINISH / KUMPULKAN
+    // ==============================
+    function confirmFinish() {
+        const unanswered = userAnswers.filter(a => a === null).length;
+        const desc = document.getElementById('modalDesc');
+        if (unanswered > 0) {
+            desc.textContent = `Anda belum menjawab ${unanswered} soal. Soal yang tidak dijawab akan bernilai 0 poin.`;
+        } else {
+            desc.textContent = 'Anda telah menjawab semua soal. Yakin ingin mengumpulkan jawaban?';
+        }
+        document.getElementById('confirmModal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('confirmModal').classList.remove('show');
+    }
+
+    function finishQuiz() {
+        closeModal();
+        clearInterval(timerInterval);
+        endTime = Date.now();
+
+        // Hitung skor
+        let correct = 0;
+        questions.forEach((q, i) => {
+            if (userAnswers[i] === q.answer) correct++;
+        });
+        const wrong = questions.length - correct;
+        const score = correct * 5;
+        const elapsed = Math.round((endTime - startTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+
+        // Pesan berdasarkan skor
+        let message = '';
+        if (score >= 90) message = 'Luar biasa! Pemahaman Anda tentang manajemen koperasi sangat baik.';
+        else if (score >= 75) message = 'Bagus! Anda memiliki pemahaman yang kuat tentang manajemen koperasi.';
+        else if (score >= 60) message = 'Cukup baik. Masih ada beberapa materi yang perlu diperdalam.';
+        else if (score >= 40) message = 'Perlu peningkatan. Pelajari kembali UU No. 25/1992 secara menyeluruh.';
+        else message = 'Pemahaman Anda masih rendah. Disarankan untuk mempelajari ulang materi manajemen koperasi.';
+
+        // Warna badge berdasarkan skor
+        const badge = document.getElementById('resultBadge');
+        if (score >= 75) {
+            badge.style.background = 'linear-gradient(135deg, rgba(22, 101, 52, 0.4), rgba(52, 211, 153, 0.15))';
+            badge.querySelector('.result-score-num').style.color = '#34D399';
+            badge.querySelector('.result-score-label').style.color = '#34D399';
+        } else if (score >= 50) {
+            badge.style.background = 'linear-gradient(135deg, rgba(212, 168, 67, 0.3), rgba(212, 168, 67, 0.1))';
+            badge.querySelector('.result-score-num').style.color = '#D4A843';
+            badge.querySelector('.result-score-label').style.color = '#D4A843';
+        } else {
+            badge.style.background = 'linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.1))';
+            badge.querySelector('.result-score-num').style.color = '#EF4444';
+            badge.querySelector('.result-score-label').style.color = '#EF4444';
+        }
+
+        // Isi data hasil
+        document.getElementById('resultScoreNum').textContent = score;
+        document.getElementById('resultName').textContent = document.getElementById('namaPeserta').value.trim();
+        document.getElementById('resultMessage').textContent = message;
+        document.getElementById('statCorrect').textContent = correct;
+        document.getElementById('statWrong').textContent = wrong;
+        document.getElementById('statTime').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+        // Bangun review soal
+        buildReview();
+
+        // Reset toggle review
+        document.getElementById('reviewToggle').classList.remove('open');
+        document.getElementById('reviewList').classList.remove('show');
+
+        // Tampilkan halaman hasil
+        showPage('pageResult');
+
+        // Confetti jika skor tinggi
+        if (score >= 75) launchConfetti();
+    }
+
+    // ==============================
+    // REVIEW SOAL
+    // ==============================
+    function buildReview() {
+        const list = document.getElementById('reviewList');
+        list.innerHTML = '';
+
+        questions.forEach((q, i) => {
+            const isCorrect = userAnswers[i] === q.answer;
+            const item = document.createElement('div');
+            item.className = `review-item ${isCorrect ? 'correct' : 'wrong'}`;
+
+            let answersHtml = '';
+            if (!isCorrect && userAnswers[i] !== null) {
+                answersHtml += `
+                    <div class="review-answer-line user-ans">
+                        <i class="fas fa-times-circle"></i>
+                        <span>Jawaban Anda: <strong>${letters[userAnswers[i]]}. ${q.options[userAnswers[i]]}</strong></span>
+                    </div>
+                `;
+            } else if (userAnswers[i] === null) {
+                answersHtml += `
+                    <div class="review-answer-line user-ans">
+                        <i class="fas fa-minus-circle"></i>
+                        <span>Tidak dijawab</span>
+                    </div>
+                `;
+            }
+            answersHtml += `
+                <div class="review-answer-line correct-ans">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Jawaban benar: <strong>${letters[q.answer]}. ${q.options[q.answer]}</strong></span>
+                </div>
+                <div style="margin-top:8px; font-size:13px; color:var(--fg-muted); line-height:1.7; padding-left:20px;">
+                    <i class="fas fa-lightbulb" style="color:var(--accent); margin-right:6px;"></i>${q.explanation}
+                </div>
+            `;
+
+            item.innerHTML = `
+                <div class="review-q-header">
+                    <span class="review-q-num">Soal ${i + 1}</span>
+                    <span class="review-q-status ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? 'Benar (+5)' : 'Salah (0)'}</span>
+                </div>
+                <p class="review-q-text">${q.q}</p>
+                <div class="review-answers">${answersHtml}</div>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    function toggleReview() {
+        const toggle = document.getElementById('reviewToggle');
+        const list = document.getElementById('reviewList');
+        toggle.classList.toggle('open');
+        list.classList.toggle('show');
+    }
+
+    // ==============================
+    // ULANGI TES
+    // ==============================
+    function restartQuiz() {
+        clearInterval(timerInterval);
+        showPage('pageStart');
+    }
+
+    // ==============================
+    // CONFETTI
+    // ==============================
+    function launchConfetti() {
+        const container = document.getElementById('confettiContainer');
+        container.innerHTML = '';
+        const colors = ['#D4A843', '#34D399', '#F59E0B', '#10B981', '#FBBF24', '#6EE7B7', '#FCD34D'];
+        const shapes = ['square', 'rectangle'];
+
+        for (let i = 0; i < 80; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const shape = shapes[Math.floor(Math.random() * shapes.length)];
+            const size = Math.random() * 8 + 6;
+
+            piece.style.backgroundColor = color;
+            piece.style.left = Math.random() * 100 + '%';
+            piece.style.width = (shape === 'rectangle' ? size * 2.5 : size) + 'px';
+            piece.style.height = size + 'px';
+            piece.style.borderRadius = shape === 'rectangle' ? '3px' : '2px';
+            piece.style.animationDuration = (Math.random() * 2.5 + 2) + 's';
+            piece.style.animationDelay = (Math.random() * 1.5) + 's';
+            piece.style.opacity = Math.random() * 0.5 + 0.5;
+
+            container.appendChild(piece);
+        }
+
+        // Bersihkan setelah animasi selesai
+        setTimeout(() => { container.innerHTML = ''; }, 6000);
+    }
+
+    // ==============================
+    // KEYBOARD NAVIGATION
+    // ==============================
+    document.addEventListener('keydown', (e) => {
+        // Hanya berlaku di halaman kuis
+        if (!document.getElementById('pageQuiz').classList.contains('active')) return;
+
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            navigateQuestion(1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            navigateQuestion(-1);
+        } else if (e.key >= '1' && e.key <= '4') {
+            // Pilih opsi dengan angka 1-4
+            selectOption(parseInt(e.key) - 1);
+        } else if (e.key.toLowerCase() === 'a') {
+            selectOption(0);
+        } else if (e.key.toLowerCase() === 'b') {
+            selectOption(1);
+        } else if (e.key.toLowerCase() === 'c') {
+            selectOption(2);
+        } else if (e.key.toLowerCase() === 'd') {
+            selectOption(3);
+        }
+    });
+
+    // Enter pada input nama untuk mulai
+    document.getElementById('namaPeserta').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') startQuiz();
+    });
+
+    // Fokus otomatis ke input nama
+    window.addEventListener('load', () => {
+        setTimeout(() => document.getElementById('namaPeserta').focus(), 300);
+    });
+</script>
+</body>
+</html>
